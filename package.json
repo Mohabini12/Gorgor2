@@ -1,5 +1,4 @@
-{
-  "name": "nextjs-postgresql-template",
+{"name": "gorgor",
   "private": true,
   "scripts": {
     "dev": "next dev",
