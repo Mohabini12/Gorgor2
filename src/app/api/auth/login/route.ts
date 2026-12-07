@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ user: toCurrentUser(user), token });
   } catch (err) {
-    console.error("POST /api/auth/login error:", err);
+    console.error("LOGIN_ERR:", String(err), (err as Error)?.message);
     return NextResponse.json(
       { error: "Authentication failed." },
       { status: 500 }
