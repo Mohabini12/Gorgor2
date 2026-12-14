@@ -16,6 +16,7 @@ import {
   MapPin,
   MessageSquare,
   Paperclip,
+  Phone,
   Plus,
   Send,
   Shield,
@@ -322,6 +323,47 @@ export function CommsScreen() {
     }
   };
 
+const getCallUrl = () => {
+    const a = user?.id ?? "";
+    const b = activePeerId ?? "";
+    const raw =
+      commsView === "group_chat"
+        ? `gorgor-grp-${activeGroupId ?? ""}`
+        : `gorgor-dm-${[a, b].sort().join("-")}`;
+    const room = raw.replace(/[^a-zA-Z0-9-]/g, "");
+    const name = encodeURIComponent(user?.callsign ?? "GORGOR");
+    return `https://meet.jit.si/${room}#config.startWithVideoMuted=true&config.startAudioOnly=true&userInfo.displayName=${name}`;
+  };
+
+  const openCallRoom = () => {
+    window.open(getCallUrl(), "_blank");
+  };
+
+  const startVoiceCall = async () => {
+    openCallRoom();
+    const isGroup = commsView === "group_chat" && activeGroupId;
+    const isDm = commsView === "private" && activePeerId;
+    if (!isGroup && !isDm) return;
+    try {
+      const payload: Record<string, unknown> = {
+        content: "📞 Wicitaan cod ah ayaa bilaabmay",
+        attachmentIds: [],
+      };
+      if (isGroup) payload.groupId = activeGroupId;
+      if (isDm) payload.recipientId = activePeerId;
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok && data.message) {
+        setChatMessages((prev) => [...prev, data.message]);
+      }
+    } catch {
+      // ignore
+    }
+  };
   const handleToggleBlock = async (peer: PublicOperator) => {
     if (peer.isBlocked) {
       await fetch(`/api/users/blocked?userId=${encodeURIComponent(peer.id)}`, {
@@ -487,7 +529,14 @@ export function CommsScreen() {
             ) : null}
           </div>
 
-          {!isGroup && activePeer && (
+        <button
+            type="button"
+            onClick={startVoiceCall}
+            aria-label="Call"
+            className="min-h-[36px] w-10 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 flex items-center justify-center shrink-0"
+          >
+            <Phone className="w-4 h-4" />
+          </button>  {!isGroup && activePeer && (
             <button
               type="button"
               onClick={() => handleToggleBlock(activePeer)}
@@ -530,7 +579,8 @@ export function CommsScreen() {
                       isMine
                         ? "bg-[#1A6ED8] border-[#53A4FF]/40 text-white rounded-br-md"
                         : "bg-[#0D1B30] border-[#94B8E8]/18 text-white rounded-bl-md"
-                    }`}
+                    }`
+                    }
                   >
                     {isGroup && !isMine && (
                       <div className="flex items-center gap-1.5 text-[11px]">
@@ -550,6 +600,16 @@ export function CommsScreen() {
                       </p>
                     )}
 
+                    {msg.content.startsWith("📞") && (
+                      <button
+                        type="button"
+                        onClick={openCallRoom}
+                        className="w-full min-h-[40px] rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-xs font-semibold text-emerald-100 flex items-center justify-center gap-1.5"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                        Ku biir wicitaanka
+                      </button>
+                    )}
                     {/* Tactical Coordinate Pin Card */}
                     {msg.coordLat !== null && msg.coordLon !== null && (
                       <button
