@@ -6,6 +6,7 @@ on:
 env:
   NEXT_PUBLIC_API_BASE: https://gorgor.biniaadan12.workers.dev
 
+NEXT_PUBLIC_ALLOW_REGISTRATION: "true"
 jobs:
   build:
     runs-on: ubuntu-latest
