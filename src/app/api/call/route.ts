@@ -46,6 +46,11 @@ let ice: { until: number; list: unknown[] } | null = null;
 async function iceServers() {
   if (ice && ice.until > Date.now()) return ice.list;
   const list: unknown[] = [{ urls: "stun:stun.cloudflare.com:3478" }];
+  // TURN kale (tusaale Metered): URL-yada comma ku kala saar
+  const { TURN_URLS: urls, TURN_USERNAME: username, TURN_PASSWORD: credential } = process.env;
+  if (urls && username && credential) {
+    list.push({ urls: urls.split(",").map((u) => u.trim()), username, credential });
+  }
   const { TURN_KEY_ID: id, TURN_KEY_TOKEN: token } = process.env;
   if (id && token) {
     const res = await fetch(
