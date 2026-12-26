@@ -67,6 +67,9 @@ jobs:
           MANIFEST=android/app/src/main/AndroidManifest.xml
           grep -q ACCESS_FINE_LOCATION "$MANIFEST" || sed -i 's|<application|<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n <uses-feature android:name="android.hardware.location.gps" />\n <application|' "$MANIFEST"
           grep -n "LOCATION" "$MANIFEST"
+          grep -q RECORD_AUDIO "$MANIFEST" || sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n <application|' "$MANIFEST"
+          grep -n "AUDIO" "$MANIFEST"
+          # Microphone permission
           npx cap sync android
           cd android
           chmod +x gradlew
