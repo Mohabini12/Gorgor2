@@ -961,18 +961,21 @@ export function MapScreen() {
           ],
         },
       });
-      const mid: [number, number] = [(a.lon + b.lon) / 2, (a.lat + b.lat) / 2];
+      // Sumadda hadafka: hadafka korkiisa. Tan GPS: bartanka (+) hoostiisa
+      const at: [number, number] = key === "target" ? [b.lon, b.lat] : [centerCoord.lon, centerCoord.lat];
       let mk = labels[key];
       if (!mk) {
         const el = document.createElement("div");
-        el.style.cssText = `padding:2px 6px;border-radius:6px;background:rgba(255,255,255,0.93);color:${color};font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;`;
-        mk = new Marker({ element: el }).setLngLat(mid).addTo(map);
+        el.style.cssText = `padding:2px 6px;border-radius:6px;background:rgba(255,255,255,0.93);color:${color};font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;`;
+        mk = new Marker({ element: el, offset: [0, key === "target" ? -34 : 34] })
+          .setLngLat(at)
+          .addTo(map);
         labels[key] = mk;
       }
-      mk.getElement().textContent = `${formatDistance(
-        r.distanceMeters
-      )} · ${Math.round(r.bearingDeg)}°`;
-      mk.setLngLat(mid);
+      const m = r.distanceMeters;
+      const text = m < 1 ? `${Math.round(m * 100)} cm` : formatDistance(m);
+      mk.getElement().textContent = `${text} · ${Math.round(r.bearingDeg)}°`;
+      mk.setLngLat(at);
       keep[key] = true;
     };
 
@@ -980,7 +983,7 @@ export function MapScreen() {
       const me = { lat: gps.position.lat, lon: gps.position.lon };
       const c = { lat: centerCoord.lat, lon: centerCoord.lon };
       const d = computeDistanceAndBearing(me.lat, me.lon, c.lat, c.lon);
-      if (d.distanceMeters > 5) upsertLine("pointer", me, c, "#1D6FE0");
+      if (d.distanceMeters > 0.5) upsertLine("pointer", me, c, "#1D6FE0");
       if (target) upsertLine("target", me, target, "#C2188A");
     }
     if (target) {
@@ -1601,6 +1604,24 @@ export function MapScreen() {
         >
           <Ruler className="w-5 h-5" />
         </button>
+
+        {/* Masaafada adiga iyo hadafka, had iyo jeer way muuqataa */}
+        {target && (
+          <div className="fixed left-1/2 -translate-x-1/2 bottom-40 z-30 pointer-events-none whitespace-nowrap rounded-xl bg-[#C2188A] px-3 py-1.5 text-xs font-bold text-white shadow-lg">
+            {(() => {
+              if (!gps.position) return "🚩 Daar GPS si aad u aragto masaafada";
+              const r = computeDistanceAndBearing(
+                gps.position.lat,
+                gps.position.lon,
+                target.lat,
+                target.lon
+              );
+              const m = r.distanceMeters;
+              const text = m < 1 ? `${Math.round(m * 100)} cm` : formatDistance(m);
+              return `🚩 Hadaf: ${text} · ${Math.round(r.bearingDeg)}°`;
+            })()}
+          </div>
+        )}
 
         {/* Hadaf (Target): tap = set at crosshair, tap again = clear */}
         <button
