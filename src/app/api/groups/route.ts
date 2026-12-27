@@ -165,6 +165,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    // Kaliya admin-ka iyo dadka la oggolaaday (ADMIN_USERS / GROUP_CREATORS)
+    const allowed = `${process.env.ADMIN_USERS ?? ""},${process.env.GROUP_CREATORS ?? ""}`
+      .split(",")
+      .map((v) => v.trim().toLowerCase())
+      .filter(Boolean);
+    if (
+      !allowed.includes(me.username.toLowerCase()) &&
+      !allowed.includes(me.email.toLowerCase())
+    ) {
+      return NextResponse.json(
+        { error: "Koox cusub ma abuuri kartid. La xiriir admin-ka." },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
     const parsed = createGroupSchema.safeParse(body);
     if (!parsed.success) {
