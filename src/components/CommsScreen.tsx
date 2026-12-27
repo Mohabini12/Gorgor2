@@ -714,6 +714,23 @@ export function CommsScreen() {
                           )}
                         </span>
                       )}
+                      {!isMine && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!confirm("Fariintan ma u soo sheegtaa admin-ka?")) return;
+                            const res = await fetch("/api/reports", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ messageId: msg.id }),
+                            }).catch(() => null);
+                            alert(res?.ok ? "Waa la soo sheegay." : "Lama soo diri karin.");
+                          }}
+                          className="underline opacity-65 hover:opacity-100 ml-1"
+                        >
+                          Report
+                        </button>
+                      )}
                       {isMine && (
                         <button
                           type="button"
