@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { desc, eq, inArray, isNull, and } from "drizzle-orm";
+import { desc, eq, inArray, isNull, and, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
   db,
@@ -170,7 +170,11 @@ export async function POST(req: NextRequest) {
       .split(",")
       .map((v) => v.trim().toLowerCase())
       .filter(Boolean);
+    // Sidoo kale dadka admin-ku ka oggolaaday bogga /admin/permissions
+    await db.execute(sql`create table if not exists group_creators (user_id text primary key)`);
+    const granted = await db.execute(sql`select 1 from group_creators where user_id = ${me.id}`);
     if (
+      granted.rows.length === 0 &&
       !allowed.includes(me.username.toLowerCase()) &&
       !allowed.includes(me.email.toLowerCase())
     ) {
