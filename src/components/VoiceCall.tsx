@@ -95,7 +95,13 @@ export function VoiceCall({ room, onClose }: { room: string; onClose: () => void
           }
         }
         [...conns.keys()].filter((id) => !data.peers.includes(id)).forEach(drop);
-        setStatus(data.peers.length ? `${data.peers.length + 1} qof ayaa ku jira` : "Waa la sugayaa...");
+        const link = [...conns.values()].map((pc) => pc.connectionState).join(", ");
+        const turn = data.iceServers.some((i) => String(i.urls).includes("turn"));
+        setStatus(
+          data.peers.length
+            ? `${data.peers.length + 1} qof | xiriir: ${link || "sugaya"} | TURN: ${turn ? "haa" : "maya"}`
+            : "Waa la sugayaa..."
+        );
       } catch {
         if (!stopped) setStatus("Xiriirku wuu go'ay, waa la isku dayayaa...");
       }
